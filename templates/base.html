@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D AI Personal Tutor</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), 
+                  url('https://images.unsplash.com/photo-1620712943543-bcc4688e7485?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1465&q=80') no-repeat center center fixed;
+      background-size: cover;
+      min-height: 100vh;
+      color: #fff;
+      perspective: 1000px;
+      overflow-x: hidden;
+    }
+    
+    .scene {
+      position: relative;
+      width: 100%;
+      transform-style: preserve-3d;
+      height: 100vh;
+      perspective: 1000px;
+    }
+    
+    /* Header with logo and action buttons */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(25, 25, 40, 0.8);
+      backdrop-filter: blur(10px);
+      padding: 15px 20px;
+      box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+      transform: translateZ(20px);
+      position: relative;
+      z-index: 10;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #6e48aa, #9d50bb);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 10px rgba(110, 72, 170, 0.4);
+    }
+    
+    .logo-text {
+      font-weight: 600;
+      font-size: 1.4rem;
+      background: linear-gradient(135deg, #6e48aa, #9d50bb);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .header-actions {
+      display: flex;
+      gap: 15px;
+    }
+    
+    .action-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    
+    .action-btn:hover {
+      background: linear-gradient(135deg, #6e48aa, #9d50bb);
+      transform: translateY(-3px) translateZ(10px);
+      box-shadow: 0 5px 15px rgba(110, 72, 170, 0.4);
+    }
+    
+    .action-btn .tooltip {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      margin-top: 5px;
+      background: rgba(0, 0, 0, 0.8);
+      color: white;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+    
+    .action-btn:hover .tooltip {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    nav {
+      background: rgba(35, 35, 50, 0.8);
+      backdrop-filter: blur(10px);
+      padding: 15px;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    nav a {
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 50px;
+      transition: all 0.3s ease;
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      transform: translateZ(0);
+    }
+    
+    nav a:hover {
+      transform: translateY(-3px) translateZ(10px);
+      background: linear-gradient(135deg, #6e48aa, #9d50bb);
+      box-shadow: 0 5px 15px rgba(110, 72, 170, 0.4);
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 20px;
+      display: flex;
+      gap: 30px;
+    }
+    
+    .main-content {
+      flex: 1;
+      transform: translateZ(0);
+    }
+    
+    .history-sidebar {
+      width: 300px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      padding: 20px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      transform-style: preserve-3d;
+      transform: translateZ(10px);
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    
+    .history-sidebar h3 {
+      margin-bottom: 20px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding-bottom: 10px;
+      transform: translateZ(20px);
+    }
+    
+    .history-item {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 10px;
+      backdrop-filter: blur(5px);
+      transition: all 0.3s ease;
+      transform: translateZ(0);
+      cursor: pointer;
+    }
+    
+    .history-item:hover {
+      transform: translateX(5px) translateZ(5px);
+      background: rgba(255, 255, 255, 0.15);
+    }
+    
+    .history-question {
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .history-icon {
+      color: #9d50bb;
+      font-size: 1.2rem;
+    }
+    
+    .history-time {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-top: 5px;
+      display: block;
+    }
+    
+    .flash {
+      background: rgba(46, 204, 113, 0.2);
+      border: 1px solid rgba(46, 204, 113, 0.5);
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(10px);
+      transform: translateZ(10px);
+    }
+    
+    .card {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      padding: 20px;
+      margin: 20px 0;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      transform-style: preserve-3d;
+      animation: float 6s ease-in-out infinite;
+    }
+    
+    .btn {
+      display: inline-block;
+      background: linear-gradient(135deg, #6e48aa, #9d50bb);
+      color: white;
+      padding: 12px 25px;
+      border-radius: 50px;
+      text-decoration: none;
+      margin-top: 15px;
+      box-shadow: 0 4px 15px rgba(110, 72, 170, 0.4);
+      transition: all 0.3s ease;
+      transform: translateZ(0);
+    }
+    
+    .btn:hover {
+      transform: translateY(-3px) translateZ(10px);
+      box-shadow: 0 7px 20px rgba(110, 72, 170, 0.6);
+    }
+    
+    form {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 25px;
+      border-radius: 15px;
+      margin: 20px 0;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      transform: translateZ(10px);
+    }
+    
+    input, textarea {
+      width: 100%;
+      padding: 12px 20px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 50px;
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      font-family: 'Poppins', sans-serif;
+      outline: none;
+      transition: all 0.3s ease;
+      transform: translateZ(0);
+    }
+    
+    textarea {
+      border-radius: 15px;
+      min-height: 120px;
+      resize: vertical;
+    }
+    
+    input:focus, textarea:focus {
+      background: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 0 0 2px rgba(110, 72, 170, 0.5);
+      transform: translateZ(5px);
+    }
+    
+    input::placeholder, textarea::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+    
+    button {
+      background: linear-gradient(135deg, #6e48aa, #9d50bb);
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(110, 72, 170, 0.4);
+      transform: translateZ(0);
+    }
+    
+    button:hover {
+      transform: translateY(-3px) translateZ(10px);
+      box-shadow: 0 7px 20px rgba(110, 72, 170, 0.6);
+    }
+    
+    ul {
+      list-style: none;
+      margin: 20px 0;
+    }
+    
+    li {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 10px;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      transform: translateZ(0);
+    }
+    
+    li:hover {
+      transform: translateX(5px) translateZ(5px);
+      background: rgba(255, 255, 255, 0.15);
+    }
+    
+    h1, h2, h3 {
+      margin-bottom: 20px;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    }
+    
+    h1 {
+      font-size: 2.5rem;
+      background: linear-gradient(135deg, #6e48aa, #9d50bb);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    p {
+      line-height: 1.6;
+      margin-bottom: 15px;
+    }
+    
+    strong {
+      color: #9d50bb;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate3d(0.5, 1, 0, 3deg); }
+      50% { transform: translateY(-10px) rotate3d(0.5, 1, 0, 5deg); }
+    }
+    
+    /* 3D floating elements */
+    .floating {
+      animation: float 8s ease-in-out infinite;
+      transform-style: preserve-3d;
+    }
+    
+    .delay-1 {
+      animation-delay: 1s;
+    }
+    
+    .delay-2 {
+      animation-delay: 2s;
+    }
+    
+    /* Responsive design */
+    @media (max-width: 968px) {
+      .container {
+        flex-direction: column;
+      }
+      
+      .history-sidebar {
+        width: 100%;
+        order: 2;
+      }
+      
+      .main-content {
+        order: 1;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        gap: 15px;
+      }
+      
+      nav {
+        flex-direction: column;
+        gap: 10px;
+        align-items: center;
+      }
+      
+      .container {
+        padding: 15px;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <!-- Header with logo and action buttons -->
+    <div class="header">
+      <div class="logo">
+        <div class="logo-icon">
+          <i class="fas fa-robot"></i>
+        </div>
+        <div class="logo-text">AI Tutor</div>
+      </div>
+      
+      <div class="header-actions">
+        <a href="{{ url_for('share') }}" class="action-btn">
+          <i class="fas fa-share-alt"></i>
+          <span class="tooltip">Share Progress</span>
+        </a>
+        <a href="{{ url_for('delete') }}" class="action-btn">
+          <i class="fas fa-trash-alt"></i>
+          <span class="tooltip">Delete Data</span>
+        </a>
+      </div>
+    </div>
+    
+    <nav>
+      <a href="{{ url_for('home') }}"><i class="fas fa-home"></i> Home</a>
+      <a href="{{ url_for('tutor') }}"><i class="fas fa-robot"></i> Tutor</a>
+      <a href="{{ url_for('progress') }}"><i class="fas fa-chart-line"></i> Progress</a>
+      <a href="{{ url_for('history') }}"><i class="fas fa-history"></i> History</a>
+      <a href="{{ url_for('contact') }}"><i class="fas fa-envelope"></i> Contact</a>
+    </nav>
+    
+    <div class="container">
+      {% block sidebar %}
+      {% if history and request.path != '/history' %}
+      <div class="history-sidebar">
+        <h3><i class="fas fa-history"></i> Recent History</h3>
+        {% for item in history[-5:]|reverse %}
+        <div class="history-item">
+          <div class="history-question">
+            <i class="fas fa-question-circle history-icon"></i>
+            {{ item.question[:50] }}{% if item.question|length > 50 %}...{% endif %}
+          </div>
+          <span class="history-time">{{ item.timestamp }}</span>
+        </div>
+        {% endfor %}
+        {% if history|length > 5 %}
+        <a href="{{ url_for('history') }}" class="btn" style="width: 100%; text-align: center; margin-top: 15px;">
+          View All History
+        </a>
+        {% endif %}
+      </div>
+      {% endif %}
+      {% endblock %}
+      
+      <div class="main-content">
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="flash">{{ messages[0] }}</div>
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Copy link functionality
+    document.querySelector('.copy-btn')?.addEventListener('click', function() {
+      const linkInput = document.querySelector('.link-box input');
+      linkInput.select();
+      document.execCommand('copy');
+      
+      // Show feedback
+      const originalText = this.innerHTML;
+      this.innerHTML = '<i class="fas fa-check"></i> Copied!';
+      setTimeout(() => {
+        this.innerHTML = originalText;
+      }, 2000);
+    });
+    
+    // Confirmation modal for account deletion
+    document.querySelector('.account-btn')?.addEventListener('click', function() {
+      document.getElementById('confirmationModal').style.display = 'flex';
+    });
+    
+    document.querySelector('.cancel-btn')?.addEventListener('click', function() {
+      document.getElementById('confirmationModal').style.display = 'none';
+    });
+    
+    document.querySelector('.confirm-delete-btn')?.addEventListener('click', function() {
+      alert('Account deletion functionality would be implemented here.');
+      document.getElementById('confirmationModal').style.display = 'none';
+    });
+    
+    // Select all functionality
+    document.getElementById('select-all')?.addEventListener('change', function() {
+      const checkboxes = document.querySelectorAll('.deletion-item input[type="checkbox"]');
+      checkboxes.forEach(checkbox => {
+        checkbox.checked = this.checked;
+      });
+    });
+  </script>
+</body>
+</html>

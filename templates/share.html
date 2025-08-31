@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card floating">
+  <h2><i class="fas fa-share-alt"></i> Share Your Progress</h2>
+  <p>Share your learning achievements and progress with others. Celebrate your knowledge journey!</p>
+  
+  <div class="share-options">
+    <div class="share-card">
+      <div class="share-icon">
+        <i class="fas fa-link"></i>
+      </div>
+      <h3>Share Link</h3>
+      <p>Generate a unique link to share your progress</p>
+      <div class="link-box">
+        <input type="text" value="https://aipersonaltutor.com/user/{{ history|length }}%20questions" readonly>
+        <button class="copy-btn"><i class="fas fa-copy"></i> Copy</button>
+      </div>
+    </div>
+    
+    <div class="share-card">
+      <div class="share-icon">
+        <i class="fas fa-chart-pie"></i>
+      </div>
+      <h3>Progress Summary</h3>
+      <p>Share your learning statistics</p>
+      <div class="stats-preview">
+        <div class="stat">
+          <span class="number">{{ history|length }}</span>
+          <span class="label">Questions</span>
+        </div>
+        <div class="stat">
+          <span class="number">{{ (history|length * 3.7)|round|int }}</span>
+          <span class="label">Points</span>
+        </div>
+        <div class="stat">
+          <span class="number">{{ (history|length / 2.5)|round|int }}</span>
+          <span class="label">Hours</span>
+        </div>
+      </div>
+      <button class="share-btn" id="shareStatsBtn"><i class="fas fa-share"></i> Share Stats</button>
+    </div>
+    
+    <div class="share-card">
+      <div class="share-icon">
+        <i class="fas fa-award"></i>
+      </div>
+      <h3>Achievements</h3>
+      <p>Show off your learning achievements</p>
+      <div class="achievements">
+        <div class="achievement {% if history|length > 0 %}earned{% endif %}">
+          <i class="fas fa-graduation-cap"></i>
+          <span>First Question</span>
+        </div>
+        <div class="achievement {% if history|length >= 5 %}earned{% endif %}">
+          <i class="fas fa-star"></i>
+          <span>5 Questions</span>
+        </div>
+        <div class="achievement {% if history|length >= 10 %}earned{% endif %}">
+          <i class="fas fa-trophy"></i>
+          <span>Knowledge Seeker</span>
+        </div>
+      </div>
+      <button class="share-btn" id="generateImageBtn"><i class="fas fa-image"></i> Generate Image</button>
+    </div>
+  </div>
+</div>
+
+<div class="card floating delay-1">
+  <h3><i class="fas fa-share-square"></i> Share Directly To</h3>
+  <div class="social-share">
+    <button class="social-btn facebook" onclick="shareTo('facebook')">
+      <i class="fab fa-facebook-f"></i>
+      Facebook
+    </button>
+    <button class="social-btn twitter" onclick="shareTo('twitter')">
+      <i class="fab fa-twitter"></i>
+      Twitter
+    </button>
+    <button class="social-btn linkedin" onclick="shareTo('linkedin')">
+      <i class="fab fa-linkedin-in"></i>
+      LinkedIn
+    </button>
+    <button class="social-btn whatsapp" onclick="shareTo('whatsapp')">
+      <i class="fab fa-whatsapp"></i>
+      WhatsApp
+    </button>
+  </div>
+  
+  <div class="share-preview">
+    <h4>Preview:</h4>
+    <div class="preview-card">
+      <div class="preview-header">
+        <div class="preview-logo">
+          <i class="fas fa-robot"></i>
+        </div>
+        <div class="preview-text">
+          <strong>AI Personal Tutor</strong>
+          <span>Learning Progress</span>
+        </div>
+      </div>
+      <div class="preview-stats">
+        <div class="preview-stat">
+          <span class="preview-number">{{ history|length }}</span>
+          <span class="preview-label">Questions Asked</span>
+        </div>
+        <div class="preview-stat">
+          <span class="preview-number">{{ (history|length / 2.5)|round|int }}</span>
+          <span class="preview-label">Learning Hours</span>
+        </div>
+      </div>
+      <div class="preview-achievement">
+        <i class="fas fa-trophy"></i>
+        <span>{% if history|length >= 10 %}Knowledge Seeker{% elif history|length >= 5 %}5 Questions Master{% else %}Learning Beginner{% endif %}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Copy link functionality
+  document.querySelector('.copy-btn').addEventListener('click', function() {
+    const linkInput = document.querySelector('.link-box input');
+    linkInput.select();
+    document.execCommand('copy');
+    
+    // Show feedback
+    const originalText = this.innerHTML;
+    this.innerHTML = '<i class="fas fa-check"></i> Copied!';
+    setTimeout(() => {
+      this.innerHTML = originalText;
+    }, 2000);
+  });
+  
+  // Share stats functionality
+  document.getElementById('shareStatsBtn').addEventListener('click', function() {
+    const statsText = `I've asked ${"{{ history|length }}"} questions and earned ${"{{ (history|length * 3.7)|round|int }}"} knowledge points on AI Personal Tutor!`;
+    
+    if (navigator.share) {
+      navigator.share({
+        title: 'My Learning Progress',
+        text: statsText,
+        url: 'https://aipersonaltutor.com'
+      })
+      .catch(error => {
+        console.log('Error sharing:', error);
+      });
+    } else {
+      // Fallback for browsers that don't support Web Share API
+      prompt('Copy your progress to share:', statsText);
+    }
+  });
+  
+  // Generate image functionality
+  document.getElementById('generateImageBtn').addEventListener('click', function() {
+    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+    
+    // Simulate image generation
+    setTimeout(() => {
+      this.innerHTML = '<i class="fas fa-image"></i> Download Image';
+      alert('Your achievement image is ready! In a real application, this would download an image file.');
+    }, 1500);
+  });
+  
+  // Social share functions
+  function shareTo(platform) {
+    const text = `Check out my learning progress on AI Personal Tutor! I've asked ${"{{ history|length }}"} questions.`;
+    const url = 'https://aipersonaltutor.com';
+    
+    let shareUrl;
+    switch(platform) {
+      case 'facebook':
+        shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+        break;
+      case 'twitter':
+        shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
+        break;
+      case 'linkedin':
+        shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+        break;
+      case 'whatsapp':
+        shareUrl = `https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`;
+        break;
+    }
+    
+    window.open(shareUrl, '_blank', 'width=600,height=400');
+  }
+</script>
+{% endblock %}

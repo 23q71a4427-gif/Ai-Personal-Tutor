@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card floating">
+  <h2><i class="fas fa-trash-alt"></i> Manage Your Data</h2>
+  <p>You can delete specific parts of your learning history or your entire account data.</p>
+  
+  <div class="delete-options">
+    <div class="delete-card">
+      <div class="delete-icon">
+        <i class="fas fa-history"></i>
+      </div>
+      <h3>Clear History</h3>
+      <p>Remove your question and answer history</p>
+      <p class="info"><i class="fas fa-info-circle"></i> This will keep your account but remove all learning data.</p>
+      <form action="{{ url_for('clear_history') }}" method="POST">
+        <button type="submit" class="delete-btn history-btn"><i class="fas fa-trash"></i> Clear History</button>
+      </form>
+    </div>
+    
+    <div class="delete-card">
+      <div class="delete-icon">
+        <i class="fas fa-user-times"></i>
+      </div>
+      <h3>Delete Account</h3>
+      <p>Permanently remove your account and all data</p>
+      <p class="warning"><i class="fas fa-exclamation-triangle"></i> This action cannot be undone.</p>
+      <button class="delete-btn account-btn" id="deleteAccountBtn"><i class="fas fa-exclamation-triangle"></i> Delete Account</button>
+    </div>
+  </div>
+</div>
+
+<div class="card floating delay-1">
+  <h3><i class="fas fa-filter"></i> Selective Deletion</h3>
+  <p>Select specific items to delete from your history:</p>
+  
+  {% if history %}
+  <div class="selective-deletion">
+    <div class="deletion-header">
+      <input type="checkbox" id="select-all">
+      <label for="select-all">Select All</label>
+      <button class="delete-selected-btn" id="deleteSelectedBtn" disabled><i class="fas fa-trash"></i> Delete Selected</button>
+    </div>
+    
+    <div class="deletion-list">
+      {% for item in history %}
+      <div class="deletion-item">
+        <input type="checkbox" id="item-{{ loop.index }}" name="delete_items" value="{{ loop.index0 }}">
+        <label for="item-{{ loop.index }}">
+          <div class="item-question">{{ item.question }}</div>
+          <div class="item-date">{{ item.timestamp }}</div>
+        </label>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="fas fa-trash"></i>
+    <p>No history items to delete</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal" id="confirmationModal">
+  <div class="modal-content">
+    <h3><i class="fas fa-exclamation-circle"></i> Confirm Account Deletion</h3>
+    <p>Are you sure you want to delete your account? This will permanently remove:</p>
+    <ul>
+      <li>All your question history ({{ history|length }} items)</li>
+      <li>Your learning progress and statistics</li>
+      <li>Your account information</li>
+    </ul>
+    <p class="warning"><i class="fas fa-exclamation-triangle"></i> This action cannot be undone.</p>
+    <div class="modal-buttons">
+      <button class="cancel-btn" id="cancelDelete">Cancel</button>
+      <form action="{{ url_for('delete_account') }}" method="POST" style="display: inline;">
+        <button type="submit" class="confirm-delete-btn">Yes, Delete Permanently</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Confirmation modal for account deletion
+  document.getElementById('deleteAccountBtn').addEventListener('click', function() {
+    document.getElementById('confirmationModal').style.display = 'flex';
+  });
+  
+  document.getElementById('cancelDelete').addEventListener('click', function() {
+    document.getElementById('confirmationModal').style.display = 'none';
+  });
+  
+  // Select all functionality
+  document.getElementById('select-all').addEventListener('change', function() {
+    const checkboxes = document.querySelectorAll('.deletion-item input[type="checkbox"]');
+    checkboxes.forEach(checkbox => {
+      checkbox.checked = this.checked;
+    });
+    updateDeleteButton();
+  });
+  
+  // Update delete button state based on selection
+  function updateDeleteButton() {
+    const checkedItems = document.querySelectorAll('.deletion-item input[type="checkbox"]:checked');
+    document.getElementById('deleteSelectedBtn').disabled = checkedItems.length === 0;
+  }
+  
+  // Add event listeners to all checkboxes
+  document.querySelectorAll('.deletion-item input[type="checkbox"]').forEach(checkbox => {
+    checkbox.addEventListener('change', updateDeleteButton);
+  });
+  
+  // Delete selected items
+  document.getElementById('deleteSelectedBtn').addEventListener('click', function() {
+    const checkedItems = document.querySelectorAll('.deletion-item input[type="checkbox"]:checked');
+    const indices = Array.from(checkedItems).map(item => item.value);
+    
+    if (indices.length > 0) {
+      if (confirm(`Are you sure you want to delete ${indices.length} selected items?`)) {
+        // In a real application, this would send a request to the server
+        alert(`In a real application, ${indices.length} items would be deleted now.`);
+        
+        // For demonstration, just remove the selected items from view
+        checkedItems.forEach(item => {
+          item.closest('.deletion-item').style.opacity = '0.3';
+        });
+        
+        this.disabled = true;
+      }
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card floating">
+  <h2><i class="fas fa-history"></i> Learning History</h2>
+  <p>Review your past questions and answers to reinforce your learning.</p>
+  
+  {% if history %}
+    <div class="history-stats">
+      <div class="stat">
+        <span class="stat-number">{{ history|length }}</span>
+        <span class="stat-label">Questions Asked</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">{{ (history|length * 3.7)|round|int }}</span>
+        <span class="stat-label">Knowledge Points</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">{{ (history|length / 2.5)|round|int }}</span>
+        <span class="stat-label">Learning Hours</span>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<div class="card floating delay-1">
+  <h3><i class="fas fa-list"></i> Your Q&A History</h3>
+  {% if history %}
+    <div class="history-filters">
+      <button class="filter-btn active">All</button>
+      <button class="filter-btn">Recent</button>
+      <button class="filter-btn">Starred</button>
+      <div class="search-box">
+        <input type="text" placeholder="Search history...">
+        <i class="fas fa-search"></i>
+      </div>
+    </div>
+    
+    <div class="history-list">
+      {% for item in history|reverse %}
+      <div class="history-item detailed">
+        <div class="history-header">
+          <i class="fas fa-question-circle history-icon"></i>
+          <div class="history-question">{{ item.question }}</div>
+          <div class="history-actions">
+            <button class="action-btn"><i class="fas fa-star"></i></button>
+            <button class="action-btn"><i class="fas fa-share"></i></button>
+          </div>
+        </div>
+        <div class="history-answer">
+          <strong><i class="fas fa-comment-dots"></i> Answer:</strong> 
+          <p>{{ item.answer }}</p>
+        </div>
+        <div class="history-footer">
+          <span class="history-time">{{ item.timestamp }}</span>
+          <div class="history-tags">
+            <span class="tag">Learning</span>
+            <span class="tag">AI Tutor</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="fas fa-history"></i>
+      <h3>No Learning History Yet</h3>
+      <p>Your questions and answers will appear here once you start using the AI tutor.</p>
+      <a href="{{ url_for('tutor') }}" class="btn">Ask Your First Question</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

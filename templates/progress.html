@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card floating">
+  <h2><i class="fas fa-chart-line"></i> Learning Progress</h2>
+  <p>Track your learning journey and see how much you've accomplished!</p>
+  
+  {% if history %}
+    <div style="margin-top: 20px;">
+      <h3><i class="fas fa-history"></i> Learning History</h3>
+      <p>Total questions asked: {{ history|length }}</p>
+      
+      <div style="display: flex; justify-content: space-between; flex-wrap: wrap; margin-top: 20px;">
+        <div style="background: rgba(110, 72, 170, 0.3); padding: 15px; border-radius: 10px; margin: 10px; flex: 1; min-width: 200px;">
+          <h4><i class="fas fa-book"></i> Subjects Covered</h4>
+          <p>Based on your questions, you've explored various topics!</p>
+        </div>
+        
+        <div style="background: rgba(157, 80, 187, 0.3); padding: 15px; border-radius: 10px; margin: 10px; flex: 1; min-width: 200px;">
+          <h4><i class="fas fa-trophy"></i> Achievements</h4>
+          <p>Keep learning to unlock achievements!</p>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <p>No learning history yet. Start by asking a question!</p>
+  {% endif %}
+</div>
+
+<div class="card floating delay-1">
+  <h3><i class="fas fa-star"></i> Learning Tips</h3>
+  <ul>
+    <li>Ask specific questions to get more detailed answers</li>
+    <li>Review previous questions to reinforce learning</li>
+    <li>Try to apply what you learn in practical situations</li>
+    <li>Don't hesitate to ask follow-up questions for clarification</li>
+  </ul>
+</div>
+{% endblock %}

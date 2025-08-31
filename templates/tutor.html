@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card floating">
+  <h2><i class="fas fa-robot"></i> Ask Your AI Tutor</h2>
+  <form method="post">
+    <input type="text" name="question" placeholder="What would you like to learn today?" required>
+    <button type="submit"><i class="fas fa-paper-plane"></i> Ask Question</button>
+  </form>
+</div>
+
+{% if response %}
+  <div class="card floating delay-1">
+    <h3><i class="fas fa-comment"></i> AI Response</h3>
+    <p>{{ response }}</p>
+  </div>
+{% endif %}
+
+<div class="card floating delay-2">
+  <h3><i class="fas fa-history"></i> Previous Q&A</h3>
+  {% if history %}
+    <ul>
+      {% for item in history %}
+        <li>
+          <strong><i class="fas fa-question"></i> Question:</strong> {{ item.question }} <br><br>
+          <strong><i class="fas fa-comment-dots"></i> Answer:</strong> {{ item.answer }}
+          <div class="history-time">{{ item.timestamp }}</div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No questions asked yet. Start learning!</p>
+  {% endif %}
+</div>
+{% endblock %}
